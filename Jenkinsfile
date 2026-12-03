@@ -1,33 +1,19 @@
-pipeline {
-    agent{
-        label 'master'
-    }
-    stages {
-        stage('pull src code') {
-            steps {
-                git branch: 'main', credentialsId: 'github', url: 'https://github.com/marwansss/flask_dockerApp.git'
-            }
-        }
-        
-        stage('build docker image'){
+pipeline{
+    agent any
+    stages{
+        stage('build'){
             steps{
-                sh "docker build -t maro4299311/flask_app:$BUILD_NUMBER ."
-                withCredentials([usernamePassword(credentialsId: 'dockerhub', passwordVariable: 'PASS', usernameVariable: 'USER')]) {
-    sh "docker login -u $USER -p $PASS"
-    sh "docker push maro4299311/flask_app:$BUILD_NUMBER"
+                sh "docker build -t medomadodevops/teste:${env.BUILD_NUMBER} ."
+                withCredentials([usernamePassword(credentialsId: 'dockerhub', passwordVariable: 'pass', usernameVariable: 'user')]) {
+                sh "docker login -u $user -p $pass"
+                sh "docker push medomadodevops/teste:${env.BUILD_NUMBER}"
 }
-            }
-        }
-        
-        stage('test'){
-            steps{
-                echo "no test cases found"
             }
         }
         
         stage('deploy'){
             steps{
-                sh "docker run -d -p 500$BUILD_NUMBER:8008 maro4299311/flask_app:$BUILD_NUMBER"
+                sh "docker run -d -p 500${env.BUILD_NUMBER}:8080 medomadodevops/teste:${env.BUILD_NUMBER}"
             }
         }
     }
